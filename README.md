@@ -19,3 +19,5 @@ C++20、AArch64 NEON（其他架构使用标量回退）、POSIX 守卫页，无
 
 `reduce_many` 增加同一底层数组上的多视图顺序调用，逐视图核对边界和返回结果；当前不支持输入输出重叠写回或并行批量任务。
 `make batch-bench` 对 128 个重叠视图核对双精度参考后测量批量耗时。
+
+`parallel_cancelable` 提供可取消的并行归约：`ParallelTask::cancel()` 可跨线程调用，取消后入口立即返回 `std::nullopt`，已完成分区只留在内部、绝不以完整结果发布。每次启动拥有独立的完成缓冲，旧启动晚到的结果无法写入重试；用同一输入重试的结果与完整参考一致，已返回的 `ParallelResult` 不再被后续操作改写。每个工作单元最多保留 1 个待合并结果，峰值不超过原 `parallel_unordered` 路径。取消完成延迟与等待全部分区自然的耗时对照、待决峰值对照见 `make cancel-bench`；测试覆盖空分区、末尾分区、取消后立即重试以及取消后的重试一致性。`parallel_unordered` 结果新增 `peak_pending` 字段，记录合并前最大待决结果数。

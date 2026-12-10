@@ -17,6 +17,9 @@ build/bench_parallel: $(SOURCES) src/bench_parallel.cpp | build
 build/bench_batch: $(SOURCES) src/bench_batch.cpp | build
 	$(CXX) $(CXXFLAGS) -Isrc $(SOURCES) src/bench_batch.cpp -o $@
 
+build/bench_cancel: $(SOURCES) src/bench_cancel.cpp | build
+	$(CXX) $(CXXFLAGS) -Isrc $(SOURCES) src/bench_cancel.cpp -o $@
+
 check: build/test
 	./build/test
 
@@ -29,4 +32,7 @@ parallel-bench: build/bench_parallel
 batch-bench: build/bench_batch
 	./build/bench_batch
 
-.PHONY: build check bench parallel-bench batch-bench
+cancel-bench: build/bench_cancel
+	./build/bench_cancel
+
+.PHONY: build check bench parallel-bench batch-bench cancel-bench
